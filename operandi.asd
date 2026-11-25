@@ -28,7 +28,7 @@
                "cl-sev-snp/kds" ; ...plus the AMD KDS fetch for the ARK/ASK chain
                "natrium"        ; X25519 and ChaCha20-Poly1305 for Maple's enclave sessions
                "witness"        ; signed `routed' statements: where Maple sends each model
-               "cl-ppcre"
+               "comb"           ; the org's regex library (cl-ppcre's API) -- replaced cl-ppcre
                "bordeaux-threads"
                "png-pure"       ; pure-CL PNG encoder (cram's deflate) -- QR image for :open
                "pigment"        ; pure-CL image decoders -- pictures shrunk before they go to a model

@@ -23,13 +23,12 @@
   (require :asdf)
   ;; #+QUICKLISP: the .asd already loads these; this is for loading the file by hand.  Guarded
   ;; because READING `ql:' is an error in an image without Quicklisp, before anything runs.
-  #+quicklisp (ql:quickload '(:json-simple :cl-ppcre :uiop) :silent t))
+  #+quicklisp (ql:quickload '(:json-simple :comb :uiop) :silent t))
 
 (defpackage #:operandi.safefetch
   (:use #:cl)
   (:local-nicknames (#:http  #:operandi.http)
                     (#:json  #:json-simple)
-                    (#:ppcre #:cl-ppcre)
                     (#:llm   #:operandi.llm)
                     (#:txt   #:operandi.text))
   (:export #:fetch
@@ -45,19 +44,19 @@
 
 (defun strip-html (s)
   (when s
-    (let* ((s (or (ppcre:regex-replace-all "(?s)<script[^>]*>.*?</script>" s "") s))
-           (s (or (ppcre:regex-replace-all "(?s)<style[^>]*>.*?</style>" s "") s))
-           (s (or (ppcre:regex-replace-all "<[^>]+>" s " ") s))
-           (s (or (ppcre:regex-replace-all "&amp;" s "&") s))
-           (s (or (ppcre:regex-replace-all "&lt;" s "<") s))
-           (s (or (ppcre:regex-replace-all "&gt;" s ">") s))
-           (s (or (ppcre:regex-replace-all "&quot;" s "\"") s))
-           (s (or (ppcre:regex-replace-all "&#39;" s "'") s))
-           (s (or (ppcre:regex-replace-all "&apos;" s "'") s))
-           (s (or (ppcre:regex-replace-all "&nbsp;" s " ") s))
+    (let* ((s (or (comb:regex-replace-all "(?s)<script[^>]*>.*?</script>" s "") s))
+           (s (or (comb:regex-replace-all "(?s)<style[^>]*>.*?</style>" s "") s))
+           (s (or (comb:regex-replace-all "<[^>]+>" s " ") s))
+           (s (or (comb:regex-replace-all "&amp;" s "&") s))
+           (s (or (comb:regex-replace-all "&lt;" s "<") s))
+           (s (or (comb:regex-replace-all "&gt;" s ">") s))
+           (s (or (comb:regex-replace-all "&quot;" s "\"") s))
+           (s (or (comb:regex-replace-all "&#39;" s "'") s))
+           (s (or (comb:regex-replace-all "&apos;" s "'") s))
+           (s (or (comb:regex-replace-all "&nbsp;" s " ") s))
            ;; Collapse whitespace runs so the body text is readable.
-           (s (or (ppcre:regex-replace-all "[ \\t]+" s " ") s))
-           (s (or (ppcre:regex-replace-all "\\n[ \\t]*\\n[ \\t]*\\n+" s
+           (s (or (comb:regex-replace-all "[ \\t]+" s " ") s))
+           (s (or (comb:regex-replace-all "\\n[ \\t]*\\n[ \\t]*\\n+" s
                                             (format nil "~%~%")) s)))
       (string-trim '(#\Space #\Tab #\Newline #\Return) s))))
 

@@ -170,7 +170,7 @@
           (unwind-protect
                (progn
                  (with-open-file (o bad :direction :output :if-exists :supersede)
-                   (write-line (cl-ppcre:regex-replace "continuum" (uiop:read-file-string fixture) "tinfoil")
+                   (write-line (comb:regex-replace "continuum" (uiop:read-file-string fixture) "tinfoil")
                                o))
                  (equal (need "glm-5-3-flash" :files (list bad)) operandi.maple:+all-trust+))
             (ignore-errors (delete-file bad)))))

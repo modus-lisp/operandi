@@ -23,13 +23,12 @@
   (require :asdf)
   ;; #+QUICKLISP: the .asd already loads these; this is for loading the file by hand.  Guarded
   ;; because READING `ql:' is an error in an image without Quicklisp, before anything runs.
-  #+quicklisp (ql:quickload '(:json-simple :cl-ppcre) :silent t))
+  #+quicklisp (ql:quickload '(:json-simple :comb) :silent t))
 
 (defpackage #:operandi.search
   (:use #:cl)
   (:local-nicknames (#:http  #:operandi.http)
                     (#:json  #:json-simple)
-                    (#:ppcre #:cl-ppcre)
                     (#:llm   #:operandi.llm))
   (:export #:*backend* #:*searxng-url* #:*token-file* #:*api-base*
            #:effective-backend #:backend-status #:parse-backend
@@ -119,12 +118,12 @@
 
 (defun strip-html (s)
   (when s
-    (let* ((s (or (ppcre:regex-replace-all "<[^>]+>" s "") s))
-           (s (or (ppcre:regex-replace-all "&amp;" s "&") s))
-           (s (or (ppcre:regex-replace-all "&quot;" s "\"") s))
-           (s (or (ppcre:regex-replace-all "&lt;" s "<") s))
-           (s (or (ppcre:regex-replace-all "&gt;" s ">") s))
-           (s (or (ppcre:regex-replace-all "&#39;" s "'") s)))
+    (let* ((s (or (comb:regex-replace-all "<[^>]+>" s "") s))
+           (s (or (comb:regex-replace-all "&amp;" s "&") s))
+           (s (or (comb:regex-replace-all "&quot;" s "\"") s))
+           (s (or (comb:regex-replace-all "&lt;" s "<") s))
+           (s (or (comb:regex-replace-all "&gt;" s ">") s))
+           (s (or (comb:regex-replace-all "&#39;" s "'") s)))
       (string-trim '(#\Space #\Tab #\Newline #\Return) s))))
 
 (defun api-get (path)
@@ -215,7 +214,7 @@
             when (hash-table-p u)
               collect (list :title (strip-html (gethash "title" u))
                             :url (gethash "url" u)
-                            :description (let ((c (ppcre:regex-replace-all "\\s+" (or (strip-html (gethash "content" u)) "") " ")))
+                            :description (let ((c (comb:regex-replace-all "\\s+" (or (strip-html (gethash "content" u)) "") " ")))
                                            (if (> (length c) 600) (subseq c 0 600) c))
                             :age nil)))))
 

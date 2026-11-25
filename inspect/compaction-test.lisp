@@ -182,7 +182,7 @@
       (eng::compact-messages (convo :pairs 4 :toolsize 4000))
       (let ((name (pathname-name (first (directory (merge-pathnames "*.txt" (pathname dir)))))))
         (and (stringp name)
-             (multiple-value-bind (m r) (cl-ppcre:scan-to-strings
+             (multiple-value-bind (m r) (comb:scan-to-strings
                                          "^turns-\\d{8}-\\d{6}-\\d{4}$" name)
                (declare (ignore m))
                (and r t))))))
@@ -212,7 +212,7 @@
       (let ((files (mapcar #'pathname-name
                            (directory (merge-pathnames "*.txt" (pathname dir))))))
         (and (= 3 (length files))                       ; nothing overwritten
-             (some (lambda (n) (cl-ppcre:scan "-0013$" n)) files)))))  ; continued at 13
+             (some (lambda (n) (comb:scan "-0013$" n)) files)))))  ; continued at 13
 
   ;; the zero-padded index keeps the names in write order as plain strings
   (check "offload names sort in write order"
@@ -232,7 +232,7 @@
                          #'string<)))
         (and (= 12 (length names))
              (equal names (sort (copy-list names) #'string<))  ; already sorted
-             (cl-ppcre:scan "-0012$" (car (last names)))))))
+             (comb:scan "-0012$" (car (last names)))))))
 
   (format t "~&~%~D passed, ~D failed~%" *pass* *fail*)
   (zerop *fail*))

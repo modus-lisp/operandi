@@ -8,7 +8,13 @@
 ;;;; mention this run's @op- token or our npub.  Our own "> prompt" mirrors are
 ;;;; never requests, in either case.
 
-(push #p"/Users/vinnyfiano/workspace/modus-lisp/seal/" asdf:*central-registry*)
+;; THIS checkout's workspace -- the directory holding operandi and its siblings -- ahead of
+;; whatever Quicklisp's local-projects point at, so the tests test the code beside them.
+(asdf:initialize-source-registry
+ `(:source-registry
+   (:tree ,(truename (merge-pathnames "../../" (make-pathname :name nil :type nil :defaults *load-truename*))))
+   (:exclude "vendor" "deps" ".claude" ".git")
+   :inherit-configuration))
 (asdf:load-system :operandi)
 
 (defpackage #:operandi.tests.rc

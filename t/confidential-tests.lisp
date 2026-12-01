@@ -8,7 +8,13 @@
 ;;;; all, because the caller stops looking.  So each test below asserts that a
 ;;;; specific downgrade is an ERROR, not a fallback.
 
-(push #p"/Users/vinnyfiano/workspace/modus-lisp/seal/" asdf:*central-registry*)
+;; THIS checkout's workspace -- the directory holding operandi and its siblings -- ahead of
+;; whatever Quicklisp's local-projects point at, so the tests test the code beside them.
+(asdf:initialize-source-registry
+ `(:source-registry
+   (:tree ,(truename (merge-pathnames "../../" (make-pathname :name nil :type nil :defaults *load-truename*))))
+   (:exclude "vendor" "deps" ".claude" ".git")
+   :inherit-configuration))
 (asdf:load-system :operandi)
 
 (defpackage #:operandi.tests.confidential
@@ -130,6 +136,12 @@
 
 (format t "~&~%[3] a 200 without Ehbp-Response-Nonce must be refused~%")
 
+;;; FOR THE RIGHT REASON.  This used to pass on any refusal, so it passed without testing
+;;; anything when there was no Tinfoil key (refused :NO-TOKEN before any request) or no route
+;;; to the attestation (refused, or hung, before the chat POST it fakes).  Only
+;;; :PLAINTEXT-RESPONSE is the check; any other refusal means it never got there, and says so
+;;; as a skip rather than a pass.
+
 (let ((real (symbol-function 'http:post)))
   (setf (symbol-function 'http:post)
         (lambda (url &rest args)
@@ -137,9 +149,20 @@
               (values "{\"choices\":[{\"message\":{\"content\":\"LEAKED PLAINTEXT\"}}]}"
                       200 '(("Content-Type" . "application/json")))
               (apply real url args))))
-  (check-refuses "plaintext 200 is refused, not parsed"
-    (ppq:tinfoil-chat "gpt-oss-120b" "hi" :max-tokens 5))
-  (setf (symbol-function 'http:post) real))
+  (unwind-protect
+       (handler-case
+           (progn (ppq:tinfoil-chat "gpt-oss-120b" "hi" :max-tokens 5)
+                  (incf *fail*)
+                  (format t "~&  FAIL plaintext 200 is refused, not parsed — it did NOT refuse~%"))
+         (ppq:ppq-error (e)
+           (if (eq (ppq:ppq-error-reason e) :plaintext-response)
+               (progn (incf *pass*)
+                      (format t "~&  ok   plaintext 200 is refused, not parsed~%         (~a)~%" e))
+               (format t "~&  skip plaintext 200: never reached the chat POST (~(~a~): ~a)~%"
+                       (ppq:ppq-error-reason e) e)))
+         (error (e)
+           (format t "~&  skip plaintext 200: never reached the chat POST (~a)~%" e)))
+    (setf (symbol-function 'http:post) real)))
 
 ;;; ---- 4. live: the sealed round trip actually works --------------------------
 ;;;
@@ -150,14 +173,22 @@
 
 (let ((token (ppq:ppq-token ppq:*tinfoil-token-file*)))
   (if (and token (or (uiop:getenv "OPERANDI_LIVE") t))
-      (check "tinfoil-chat answers through the sealed channel"
-             (handler-case
-                 (multiple-value-bind (text parsed)
-                     (ppq:tinfoil-chat "gpt-oss-120b" "Reply with exactly: PONG"
-                                       :max-tokens 300)
-                   (declare (ignore parsed))
-                   (and (stringp text) (search "PONG" text)))
-               (error (e) (format t "~&         (live check skipped: ~a)~%" e) t)))
+      ;; A live call that could not be MADE (no route, no answer) is a skip, said as one -- it
+      ;; used to return T from the handler and count as a pass.  One that was made and came
+      ;; back wrong is a failure.
+      (let ((outcome (handler-case
+                         (multiple-value-bind (text parsed)
+                             (ppq:tinfoil-chat "gpt-oss-120b" "Reply with exactly: PONG"
+                                               :max-tokens 300)
+                           (declare (ignore parsed))
+                           (if (and (stringp text) (search "PONG" text)) :pong (list :wrong text)))
+                       (error (e) (list :unreachable e)))))
+        (cond ((eq outcome :pong)
+               (incf *pass*) (format t "~&  ok   tinfoil-chat answers through the sealed channel~%"))
+              ((eq (first outcome) :unreachable)
+               (format t "~&  skip tinfoil-chat live: ~a~%" (second outcome)))
+              (t (incf *fail*)
+                 (format t "~&  FAIL tinfoil-chat answered, but not PONG: ~s~%" (second outcome)))))
       (format t "~&  skip no Tinfoil key at ~a~%" ppq:*tinfoil-token-file*)))
 
 ;;; ---- 5. live: a Routstr node relays the sealed body blind -------------------

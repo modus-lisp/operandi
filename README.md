@@ -607,6 +607,17 @@ it from Lisp: `(asdf:load-system "operandi/nostr")` then
 
 ## Tests
 
+```
+bash t/run-tests.sh
+```
+
+runs all of them, each with a time limit: the `inspect/*-test.lisp` oracle suites (through
+`inspect/fitness.sh`), `t/`'s Lisp tests, `t/launcher-tests.sh` — `bin/operandi` as a person
+runs it: the core built (in a scratch directory, never over a running session's), `--help`,
+and an unreachable backend failing as a message rather than a backtrace or a hang — and, on
+macOS, the sandbox launcher's profile.  A live check that cannot be made (no key, no route)
+says `skip` and why; it never counts as a pass.  kiln's `bin/ci-local.sh` runs this file.
+
 `inspect/robustness-test.lisp` is the tool-sandbox oracle — it asserts that
 a runaway Eval (infinite loop / stack overflow) or a hanging Bash command
 comes back as an error string instead of freezing or crashing the agent.

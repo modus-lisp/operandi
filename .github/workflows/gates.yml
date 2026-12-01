@@ -29,21 +29,8 @@ jobs:
           done
 
       # libsqlite3: the core bin/operandi builds holds sqlite (the audit log), over CFFI.
-      # NOT Ubuntu's SBCL: illatio's AVX2 code (loaded through operandi's local backend)
-      # names sb-simd functions an older SBCL does not have (U8.32-SAP-REF), and the build fails
-      # reading the file.  The release the workspace is developed on, from sbcl.org's binaries;
-      # retried, like the Quicklisp step, because it is a download.
       - name: Install SBCL
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libsqlite3-0
-          for attempt in 1 2 3; do
-            curl -fsSL -o /tmp/sbcl.tar.bz2 \
-              https://downloads.sourceforge.net/project/sbcl/sbcl/2.5.6/sbcl-2.5.6-x86-64-linux-binary.tar.bz2 && break
-            echo "SBCL download attempt $attempt failed; retrying"; sleep 10
-          done
-          tar -C /tmp -xjf /tmp/sbcl.tar.bz2
-          (cd /tmp/sbcl-2.5.6-x86-64-linux && sudo sh install.sh >/dev/null)
-          $LISP --version
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sbcl libsqlite3-0
 
       # QUICKLISP, for the third-party libraries this repo depends on.  On a developer's
       # machine ~/.sbclrc has already loaded quicklisp before any gate runs, so these

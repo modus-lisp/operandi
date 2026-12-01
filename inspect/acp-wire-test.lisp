@@ -10,7 +10,7 @@
 ;;; JSON and blank lines (skipped, no reply), a cancel for an unknown session
 ;;; (silent), initialize over the wire, and clean exit on EOF.
 ;;;
-;;; Run:  sbcl --core operandi.core --noinform --no-userinit --no-sysinit \
+;;; Run:  $LISP --core operandi.core --noinform --no-userinit --no-sysinit \
 ;;;         --non-interactive --load inspect/acp-wire-test.lisp
 ;;; Exit 0 iff all checks pass.
 

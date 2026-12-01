@@ -188,7 +188,7 @@ loop:
   kills the process — wrap the loop in `handler-case serious-condition`, let the
   supervisor respawn).
 - **Start each worker/oracle from the dumped core** (`bin/operandi`, ~60 ms) not a cold
-  `sbcl --load` — with the local-projects registry fix that's the difference between a
+  `$LISP --load` — with the local-projects registry fix that's the difference between a
   ~16 s and a ~0.3 s floor per invocation, which dominates cost at 100× × iterations.
 - Per-host count is bounded by **RAM** (each oracle load is a fresh SBCL, ~0.5–1 GB peak)
   and **cores**, not by the queue.

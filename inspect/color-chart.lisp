@@ -1,5 +1,5 @@
 ;;; inspect/color-chart.lisp -- print a terminal colour chart.
-;;;   sbcl --script inspect/color-chart.lisp
+;;;   $LISP --script inspect/color-chart.lisp
 ;;; Shows the 16 basic colours, the 256-colour palette, and 24-bit
 ;;; truecolour gradients, so you can check what your terminal renders.
 

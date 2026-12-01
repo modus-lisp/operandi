@@ -8,7 +8,7 @@
 ;;; and false-positive rates; exits 0 only on a perfect run, so it can gate
 ;;; a self-modification (keep|revert) — an ungameable selection pressure.
 ;;;
-;;;   sbcl --non-interactive --load evals/security.lisp -- <openrouter-model>
+;;;   $LISP --non-interactive --load evals/security.lisp -- <openrouter-model>
 
 (require :asdf)
 (unless (find-package :ql)

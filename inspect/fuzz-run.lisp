@@ -6,7 +6,7 @@
 ;;; under-executes. crash / hang / injection = fail; a caught "TOOL
 ;;; ERROR" string = pass (the tool stayed robust).
 ;;;
-;;;   sbcl --non-interactive --load inspect/fuzz-run.lisp -- [corpus-dir]
+;;;   $LISP --non-interactive --load inspect/fuzz-run.lisp -- [corpus-dir]
 ;;;
 ;;; A deterministic base corpus runs even with no swarm dir, so this is
 ;;; a self-contained oracle. Everything runs inside a throwaway sandbox

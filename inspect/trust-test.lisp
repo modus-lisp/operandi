@@ -15,7 +15,7 @@
 ;;;     even with confidentiality off)
 ;;;   - the resume command restores the claim and its declarations
 ;;;
-;;;   sbcl --non-interactive --load inspect/trust-test.lisp   (exits 0/1)
+;;;   $LISP --non-interactive --load inspect/trust-test.lisp   (exits 0/1)
 
 (require :asdf)
 (unless (find-package :ql)

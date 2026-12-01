@@ -4,7 +4,7 @@
 ;;; operator — identified by a NIP-05 address — and replies gift-wrapped so only
 ;;; the operator can read them. See the operandi/nostr system (nostr/nostr.lisp).
 ;;;
-;;;   sbcl --non-interactive --load bin/operandi-nostr.lisp
+;;;   $LISP --non-interactive --load bin/operandi-nostr.lisp
 ;;;
 ;;; Config via env:
 ;;;   OPERANDI_NOSTR_NIP05    operator NIP-05 address (REQUIRED, e.g. you@example.com)

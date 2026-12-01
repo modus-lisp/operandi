@@ -5,7 +5,7 @@
 ;;; matters is SINGLE-FLIGHT: workers that hit an empty account at the same
 ;;; time must cause ONE invoice, not one each.
 ;;;
-;;;   sbcl --non-interactive --load inspect/payment-hook-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/payment-hook-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

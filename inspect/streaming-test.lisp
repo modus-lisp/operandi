@@ -6,7 +6,7 @@
 ;;; line / sse-fold / sse-finalize and tested here with crafted events (no
 ;;; network). Also checks that *on-token* fires live as content arrives.
 ;;;
-;;;   sbcl --non-interactive --load inspect/streaming-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/streaming-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

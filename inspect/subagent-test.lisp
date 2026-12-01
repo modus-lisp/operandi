@@ -5,7 +5,7 @@
 ;;; concurrently, isolates failures, batches beyond *fan-max*, sums cost,
 ;;; and honours the depth cap — all deterministically, no network.
 ;;;
-;;;   sbcl --non-interactive --load inspect/subagent-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/subagent-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

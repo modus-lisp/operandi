@@ -7,7 +7,7 @@
 ;;; regressed, this process would freeze or die instead of reaching the
 ;;; assertions.
 ;;;
-;;;   sbcl --non-interactive --load inspect/robustness-test.lisp
+;;;   $LISP --non-interactive --load inspect/robustness-test.lisp
 ;;;
 ;;; Exits 0 if every case holds, 1 otherwise — usable as a swarm oracle.
 

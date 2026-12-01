@@ -7,7 +7,7 @@
 ;;; proves the prior conversation was actually resumed — and an agent that
 ;;; never saw the secret proves it isn't just always echoing.
 ;;;
-;;;   sbcl --non-interactive --load inspect/persistent-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/persistent-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

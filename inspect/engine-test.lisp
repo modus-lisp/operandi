@@ -10,7 +10,7 @@
 ;;; We stub DO-CHAT-WITH-RETRIES with a scripted queue of responses, so
 ;;; the whole loop runs deterministically with no network.
 ;;;
-;;;   sbcl --non-interactive --load inspect/engine-test.lisp   (exits 0/1)
+;;;   $LISP --non-interactive --load inspect/engine-test.lisp   (exits 0/1)
 
 (require :asdf)
 (unless (find-package :ql)

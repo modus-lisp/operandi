@@ -3,7 +3,7 @@
 ;;; Entry point for the operandi ACP server (agentclientprotocol.com): editors
 ;;; like Zed spawn this and speak JSON-RPC 2.0 over its stdin/stdout.
 ;;;
-;;;   sbcl --non-interactive --load bin/operandi-acp.lisp
+;;;   $LISP --non-interactive --load bin/operandi-acp.lisp
 ;;;
 ;;; STDOUT is the protocol channel — nothing but JSON-RPC may touch it. So all
 ;;; loading/setup output is routed to stderr, and the real stdout is captured

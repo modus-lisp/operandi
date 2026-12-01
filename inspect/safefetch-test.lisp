@@ -7,7 +7,7 @@
 ;;; pick the unsafe path). Detection QUALITY against real payloads is the
 ;;; separate live battery (evals/security.lisp).
 ;;;
-;;;   sbcl --non-interactive --load inspect/safefetch-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/safefetch-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

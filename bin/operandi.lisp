@@ -9,7 +9,7 @@
 ;;;   bin/operandi [FLAGS] ["task"]
 ;;;   bin/operandi --help [TOPIC]
 ;;;
-;;;   sbcl --non-interactive --load bin/operandi.lisp -- [FLAGS] ["task"]
+;;;   $LISP --non-interactive --load bin/operandi.lisp -- [FLAGS] ["task"]
 ;;;
 ;;; With a prompt (bare, or --prompt/-p) the agent loop runs once and prints
 ;;; the final answer. With no prompt at all the interactive TUI opens — that
@@ -1193,7 +1193,7 @@
     (t (run-once prompt tool-names))))
 
 ;; Exit cleanly once the command is done. Without this, an invocation that
-;; lacks --non-interactive (e.g. `sbcl --noinform --load bin/operandi.lisp`)
+;; lacks --non-interactive (e.g. `$LISP --noinform --load bin/operandi.lisp`)
 ;; drops into SBCL's own REPL after the TUI quits — forcing an extra Ctrl-D.
 ;; (`bin/operandi` and the MCP already pass --non-interactive; this is harmless
 ;; there and makes the bare --load form behave the same.)

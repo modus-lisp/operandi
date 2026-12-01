@@ -2,7 +2,7 @@
 
 Three independent layers, weakest→strongest:
 
-1. **`../acp-test.lisp`** — handler-level oracle (in `fitness.sh`, deterministic,
+1. **`../acp-test.lisp`** — handler-level oracle (in `bin/test` and its `--fitness`, deterministic,
    no model). Proves internal consistency. *Self-referential:* it checks operandi
    against our own reading of the spec.
 

@@ -123,8 +123,8 @@ Quicklisp load each run — useful when you want to run against a modified tree
 without waiting for a core rebuild, or when the core can't be written:
 
 ```
-sbcl --non-interactive --load bin/operandi.lisp -- "your task here"
-sbcl --non-interactive --load bin/operandi.lisp -- --repl
+$LISP --non-interactive --load bin/operandi.lisp -- "your task here"
+$LISP --non-interactive --load bin/operandi.lisp -- --repl
 ```
 
 `bin/operandi --help` prints the same list of flags, commands and environment
@@ -214,6 +214,7 @@ the `/effort` command.
 | `OPERANDI_NO_PREFLIGHT=1` | skip the model preflight |
 | `OPERANDI_FANCY_TUI=1` | opt in to the scroll-region TUI |
 | `OPERANDI_SBCL` | the `sbcl` binary the launcher uses |
+| `LISP` | the Lisp the launcher uses when `OPERANDI_SBCL` is unset, and the one `bin/test` runs on (default `sbcl`) |
 
 `bin/operandi-acp` and `bin/operandi-nostr.lisp` have their own variables
 (`OPERANDI_ACP_MODEL`, `OPERANDI_NOSTR_*`); see their sections below.
@@ -488,15 +489,15 @@ non-standard `systemPrompt`, which hosts such as Buzz use to configure the agent
 Tests (no model needed unless noted):
 
 ```
-sbcl --core operandi.core --noinform --no-userinit --no-sysinit --non-interactive \
+$LISP --core operandi.core --noinform --no-userinit --no-sysinit --non-interactive \
   --load inspect/acp-test.lisp        # handler oracle: spec shapes, streamed updates, permission gate
-sbcl --core operandi.core --noinform --no-userinit --no-sysinit --non-interactive \
+$LISP --core operandi.core --noinform --no-userinit --no-sysinit --non-interactive \
   --load inspect/acp-wire-test.lisp   # wire level: JSON-RPC in/out over string streams, error codes
 cd inspect/acp && npm install && npm test   # schema conformance (needs a model backend)
 ```
 
-`inspect/acp-test.lisp` and `inspect/acp-wire-test.lisp` run in `inspect/fitness.sh`.
-The schema-conformance suite and the goose interop script are not part of fitness.
+`inspect/acp-test.lisp` and `inspect/acp-wire-test.lisp` run in `bin/test` (and its
+`--fitness`).  The schema-conformance suite and the goose interop script are not part of it.
 See `inspect/acp/README.md` for the three validation layers.
 
 ## External MCP servers (operandi as an MCP client)
@@ -597,7 +598,7 @@ system.
 ```
 OPERANDI_NOSTR_NIP05=you@example.com \
 OPERANDI_NOSTR_MODEL=deepseek/deepseek-v4.1-flash \
-  sbcl --non-interactive --load bin/operandi-nostr.lisp
+  $LISP --non-interactive --load bin/operandi-nostr.lisp
 ```
 
 It prints the agent's `npub` on startup — DM that from any NIP-17 client. Or drive
@@ -608,15 +609,21 @@ it from Lisp: `(asdf:load-system "operandi/nostr")` then
 ## Tests
 
 ```
-bash t/run-tests.sh
+bin/test
+# operandi: every test passed
 ```
 
-runs all of them, each with a time limit: the `inspect/*-test.lisp` oracle suites (through
-`inspect/fitness.sh`), `t/`'s Lisp tests, `t/launcher-tests.sh` — `bin/operandi` as a person
-runs it: the core built (in a scratch directory, never over a running session's), `--help`,
-and an unreachable backend failing as a message rather than a backtrace or a hang — and, on
-macOS, the sandbox launcher's profile.  A live check that cannot be made (no key, no route)
-says `skip` and why; it never counts as a pass.  kiln's `bin/ci-local.sh` runs this file.
+runs all of them, each in a fresh Lisp with a time limit: the `inspect/*-test.lisp` oracle
+suites, `t/`'s Lisp tests, `bin/operandi` as a person runs it — the core built (in a scratch
+directory, never over a running session's), `--help`, an unknown flag refused with exit 2, and
+an unreachable backend failing as a message rather than a backtrace or a hang — and, on macOS,
+the sandbox launcher's profile.  A live check that cannot be made (no key, no route) says
+`skip` and why; it never counts as a pass.  About two minutes.  `bin/test` is a Lisp file
+that runs on `$LISP` (default `sbcl`); `bin/test --help` lists the time limits it reads.
+
+`bin/test --fitness DIR` runs only the oracle suites, from this checkout, against the operandi
+checkout at `DIR`, compiled afresh: the held-out fitness function `inspect/self-improve.sh`
+keeps or reverts a proposal by.
 
 `inspect/robustness-test.lisp` is the tool-sandbox oracle — it asserts that
 a runaway Eval (infinite loop / stack overflow) or a hanging Bash command
@@ -624,7 +631,7 @@ comes back as an error string instead of freezing or crashing the agent.
 Exits 0/1, so it doubles as a swarm oracle:
 
 ```
-sbcl --non-interactive --load inspect/robustness-test.lisp
+$LISP --non-interactive --load inspect/robustness-test.lisp
 ```
 
 ## Configuration

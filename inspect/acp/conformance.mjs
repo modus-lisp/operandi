@@ -38,7 +38,7 @@ function check(def, data, label) {
 }
 
 // ---- drive the server ----
-const srv = spawn("sbcl", ["--noinform", "--non-interactive", "--load", "bin/operandi-acp.lisp"],
+const srv = spawn(process.env.LISP || "sbcl", ["--noinform", "--non-interactive", "--load", "bin/operandi-acp.lisp"],
                   { cwd: REPO, stdio: ["pipe", "pipe", "inherit"] });
 const rl = readline.createInterface({ input: srv.stdout });
 let nextId = 100;

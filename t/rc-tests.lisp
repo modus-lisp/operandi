@@ -1,7 +1,7 @@
 ;;;; rc-tests.lisp — what counts as an inbound request in a mirrored Marmot chat.
 ;;;; Run with:
 ;;;;
-;;;;   sbcl --non-interactive --load t/rc-tests.lisp
+;;;;   $LISP --non-interactive --load t/rc-tests.lisp
 ;;;;
 ;;;; The rule under test: in a DIRECT chat (just us and the other member) every
 ;;;; message from the other member drives a turn; in a group, a message must

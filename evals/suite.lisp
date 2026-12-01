@@ -8,8 +8,8 @@
 ;;; per task and a total score — so "is operandi good?" becomes a number
 ;;; you can move.
 ;;;
-;;;   sbcl --non-interactive --load evals/suite.lisp -- <openrouter-model>
-;;;   sbcl --non-interactive --load evals/suite.lisp            (local backend)
+;;;   $LISP --non-interactive --load evals/suite.lisp -- <openrouter-model>
+;;;   $LISP --non-interactive --load evals/suite.lisp            (local backend)
 ;;;
 ;;; The agent's final answer is written to .operandi-answer in the sandbox
 ;;; so answer-checking oracles can read it (kept out of *.txt so it never
@@ -38,7 +38,7 @@
 ;; (quote sym) instead of '(...) / 'sym.
 (defun lisp-check* (files expr)
   (with-output-to-string (s)
-    (write-string "sbcl --non-interactive --disable-debugger " s)
+    (format s "~a --non-interactive --disable-debugger " (or (uiop:getenv "LISP") "sbcl"))
     (dolist (f files) (format s "--eval '(load ~S)' " f))
     (format s "--eval '(handler-case (sb-ext:exit :code (if ~A 0 1)) (error () (sb-ext:exit :code 1)))' 2>/dev/null"
             expr)))

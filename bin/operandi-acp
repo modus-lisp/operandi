@@ -6,7 +6,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CORE="$ROOT/operandi.core"
-SBCL="${OPERANDI_SBCL:-sbcl}"
+SBCL="${OPERANDI_SBCL:-${LISP:-sbcl}}"
 
 needs_build() {
   [ ! -f "$CORE" ] && return 0

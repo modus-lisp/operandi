@@ -7,7 +7,7 @@
 ;;; external-content label, server-reported errors, CONCURRENT calls from
 ;;; several threads, timeouts, a server that dies, and clean shutdown.
 ;;;
-;;;   sbcl --non-interactive --load inspect/mcp-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/mcp-test.lisp   (0/1)
 ;;;
 ;;; The live part needs node and mcp/node_modules (`cd mcp && npm install`);
 ;;; without them it says SKIP and checks only the offline part.

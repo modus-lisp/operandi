@@ -5,7 +5,7 @@
 ;;; an LLM call, tier-2 (LLM summary) kicks in only when trimming isn't
 ;;; enough, and the head / recent tail / tool-call protocol survive.
 ;;;
-;;;   sbcl --non-interactive --load inspect/compaction-test.lisp  (0/1)
+;;;   $LISP --non-interactive --load inspect/compaction-test.lisp  (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

@@ -12,7 +12,7 @@
 ;;;     no pinned release routes
 ;;;   - reasoning_effort is sent for low/medium/high and omitted for off/default
 ;;;
-;;;   sbcl --non-interactive --load inspect/maple-test.lisp   (exits 0/1)
+;;;   $LISP --non-interactive --load inspect/maple-test.lisp   (exits 0/1)
 
 (require :asdf)
 (unless (find-package :ql)

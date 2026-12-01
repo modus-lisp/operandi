@@ -12,7 +12,7 @@
 ;;; providers we DO use already auto-cache (~74% hit) is shown by the eval
 ;;; suite's cache line, not this file.
 ;;;
-;;;   sbcl --non-interactive --load inspect/caching-test.lisp   (0/1)
+;;;   $LISP --non-interactive --load inspect/caching-test.lisp   (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

@@ -7,7 +7,7 @@
 ;;; errors, so a lost row is the tell: if the lock weren't there, some
 ;;; concurrent writes would fail and the final count would be short.
 ;;;
-;;;   sbcl --non-interactive --load inspect/store-concurrency-test.lisp  (0/1)
+;;;   $LISP --non-interactive --load inspect/store-concurrency-test.lisp  (0/1)
 
 (require :asdf)
 (unless (find-package :ql)

@@ -58,7 +58,8 @@
      (:file "sessiontree")                                    ; operandi.sessiontree
      (:file "rc"       :depends-on ("store"))                 ; operandi.rc (Marmot mirror; cl-marmot loaded at run time)
      (:file "tui"      :depends-on ("engine" "tools" "llm" "hooks" "session" "subagent" "rc"))  ; operandi.tui
-     (:file "acp"      :depends-on ("actor" "store" "engine" "tools" "llm" "hooks" "session"))))))  ; operandi.acp
+     (:file "acp"      :depends-on ("actor" "store" "engine" "tools" "llm" "hooks" "session")))))  ; operandi.acp
+  :in-order-to ((test-op (test-op "operandi/test"))))
 
 ;;; Optional: a headless agent that chats over Nostr private DMs (NIP-17). Kept a
 ;;; SEPARATE system so the core stays dependency-light — this one pulls cl-nostr
@@ -72,3 +73,17 @@
   :pathname "nostr"
   :serial t
   :components ((:file "nostr")))                              ; operandi.nostr
+
+;;; Every test, each in a fresh Lisp with a time limit: the inspect/ oracle suites, t/'s Lisp
+;;; tests, the launcher a person types (bin/operandi, its core built in a scratch directory),
+;;; and on macOS the sandbox launcher's profile.  bin/test runs it.  The suites are scripts
+;;; that load operandi themselves, and inspect/self-improve.sh runs them against another
+;;; checkout's code (OPERANDI.TEST-SUITES:FITNESS), so each needs a Lisp of its own.
+(asdf:defsystem "operandi/test"
+  :description "operandi's tests: oracle suites, t/ tests, the launcher, the sandbox profile."
+  :author "ynniv"
+  :license "MIT"
+  :depends-on ("operandi" (:feature :sbcl "sb-posix"))
+  :components ((:module "t" :components ((:file "suites"))))
+  ;; RUN signals an error on a failure: test-op ignores what PERFORM returns.
+  :perform (test-op (o c) (uiop:symbol-call '#:operandi.test-suites '#:run)))

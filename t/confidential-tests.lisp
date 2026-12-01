@@ -1,7 +1,7 @@
 ;;;; confidential-tests.lisp — the invariants that make --confidential mean
 ;;;; something.  Run with:
 ;;;;
-;;;;   sbcl --non-interactive --load t/confidential-tests.lisp
+;;;;   $LISP --non-interactive --load t/confidential-tests.lisp
 ;;;;
 ;;;; The point of these tests is the REFUSALS.  A confidential transport that
 ;;;; silently degrades to plaintext is worse than no confidential transport at

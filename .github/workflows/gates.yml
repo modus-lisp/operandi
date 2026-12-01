@@ -1,0 +1,77 @@
+name: gates
+on: [push, pull_request]
+
+# ONE PLATFORM HERE.  The agent is portable Common Lisp; the one macOS-only piece, the
+# sandbox launcher (bin/operandi-sandbox-macos, sandbox-exec), is checked by bin/test on a
+# Mac and skipped here, saying so.  kiln's bin/ci-local.sh runs the suite on a Mac.
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    # A hang is a failure, not a 6-hour run.
+    timeout-minutes: 15
+    # The Lisp every step and every bin/ command runs on.
+    env:
+      LISP: sbcl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: operandi
+          submodules: recursive
+
+      # operandi is one repo in a workspace of them, and the suite looks for siblings
+      # beside it.  The list is the TRANSITIVE set — when it goes stale the failure is
+      # "Component X not found", which reads like a broken build rather than a missing
+      # line here.
+      - name: Sibling checkouts
+        run: |
+          for repo in bobbin brotli-pure cl-marmot cl-nostr cl-sev-snp cl-transport comb cram gesso illatio json-simple natrium pigment png-pure quill reel scribe seal secp256k1-fast stencil webp-pure witness; do
+            git clone --depth 1 -q https://github.com/modus-lisp/$repo.git "$repo"
+          done
+
+      # libsqlite3: the core bin/operandi builds holds sqlite (the audit log), over CFFI.
+      - name: Install SBCL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sbcl libsqlite3-0
+
+      # QUICKLISP, for the third-party libraries this repo depends on.  On a developer's
+      # machine ~/.sbclrc has already loaded quicklisp before any gate runs, so these
+      # arrive without anybody asking -- which is exactly why the suite passed
+      # everywhere except here.  A runner has no such file.
+      #
+      # The list is every non-sibling, non-contrib dependency in the .asd files.  When
+      # it goes stale the failure is "Component X not found", one library at a time.
+      - name: Quicklisp dependencies
+        run: |
+          # RETRIED, because this is the one step that reaches the network and a
+          # transient failure here is indistinguishable from a broken repository.
+          # loom went red on "Connection reset by peer" mid-install and was diagnosed
+          # as having a non-hermetic test suite; it did not, and its suite never ran.
+          # A badge that goes red on somebody else's CDN teaches people to ignore it.
+          for attempt in 1 2 3; do
+            rm -rf ~/quicklisp
+            curl -sSLo /tmp/quicklisp.lisp https://beta.quicklisp.org/quicklisp.lisp || { sleep 5; continue; }
+            $LISP --non-interactive --load /tmp/quicklisp.lisp \
+                 --eval '(quicklisp-quickstart:install :path "~/quicklisp/")' \
+                 --eval '(ql-util:without-prompting (ql:add-to-init-file))' && break
+            echo "quicklisp install attempt $attempt failed; retrying"
+            sleep 10
+          done
+          $LISP --non-interactive --eval '(ql:quickload (list :bordeaux-threads :cl-base64 :lispqr :sqlite))'
+      # Every test, each in a fresh Lisp with its own time limit (bin/test --help lists them):
+      # the oracle suites, t/'s tests, and bin/operandi built and started as a person does.
+      # cl-marmot is a sibling for t/rc-tests; illatio, lispqr and sqlite go into the core.
+      - name: Tests
+        working-directory: operandi
+        run: bin/test
+
+      # The command a person types, started the way they start it: the first run builds the
+      # core.  bin/operandi-acp is an ACP server on stdin (an editor starts it), and the two
+      # sandbox launchers are macOS's sandbox-exec, so --help here is bin/operandi's.
+      #
+      # The core build finds operandi's siblings through CL_SOURCE_REGISTRY, as bin/test's
+      # launcher check does: a runner's Quicklisp has no local-projects pointing at them.
+      - name: Command
+        working-directory: operandi
+        env:
+          CL_SOURCE_REGISTRY: '(:source-registry (:tree "${{ github.workspace }}/") (:exclude "vendor" "deps" ".claude" ".git") :inherit-configuration)'
+        run: |
+          bin/operandi --help

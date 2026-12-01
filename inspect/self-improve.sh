@@ -6,7 +6,7 @@
 #   self-improve.sh cmd '<shell command>'   # proposal = a command run in the worktree
 #
 # A proposal is applied in an ISOLATED git worktree branched from HEAD — the
-# canonical tree is never touched. The held-out fitness (inspect/fitness.sh)
+# canonical tree is never touched. The held-out fitness (bin/test --fitness)
 # runs the canonical oracle suites against the worktree's code. On PASS the
 # proposal is committed on its own branch for you to review+merge; on FAIL it
 # is discarded. Reversibility instead of prohibition: a bad self-edit can't
@@ -35,7 +35,7 @@ case "$MODE" in
 esac
 
 echo "== held-out fitness against the worktree =="
-if "$CANON/inspect/fitness.sh" "$WT"; then
+if "$CANON/bin/test" --fitness "$WT"; then
   git -C "$WT" add -A
   git -C "$WT" commit -q -m "self-improve: proposal (held-out fitness passed)" || true
   echo "KEEP — fitness passed. Proposal is on branch '$BRANCH'."

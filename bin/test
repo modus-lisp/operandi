@@ -1,0 +1,57 @@
+":" ; exec "${LISP:-sbcl}" --script "$0" "$@"
+;;;; bin/test — every operandi test, each in a fresh Lisp with a time limit: the inspect/ oracle
+;;;; suites, t/'s Lisp tests, the launcher a person types (bin/operandi; its core is built in a
+;;;; scratch directory, never over operandi.core), and on macOS the sandbox launcher's profile.
+;;;; Exits 0 only if every check passed.  `bin/test --help'.
+
+(require :asdf)
+
+(defun usage (stream)
+  (format stream "usage: bin/test [--fitness DIR]
+
+Run every operandi test, each in a fresh Lisp with a time limit: the inspect/ oracle
+suites, t/'s Lisp tests, bin/operandi as a person starts it (the core is built in a
+scratch directory), and on macOS the sandbox launcher's profile.
+
+options:
+  --fitness DIR   run only the oracle suites, from this checkout, against the operandi
+                  checkout at DIR, compiled afresh: the held-out fitness function
+                  inspect/self-improve.sh keeps or reverts a proposal by
+  -h, --help      this text
+
+environment:
+  OPERANDI_SUITE_TIMEOUT     seconds for each oracle suite (default 240)
+  OPERANDI_TEST_TIMEOUT      seconds for each of t/'s tests (default 600)
+  OPERANDI_LAUNCHER_TIMEOUT  seconds to build the core and answer --help (default 300)
+  LISP                       the Lisp to run on, here and in every test (default: sbcl)
+"))
+
+(let ((args (uiop:command-line-arguments)))
+  (cond ((intersection args '("-h" "--help") :test #'string=)
+         (usage *standard-output*) (uiop:quit 0))
+        ((or (and args (not (string= (first args) "--fitness")))
+             (and args (/= (length args) 2))
+             (and args (not (uiop:directory-exists-p (second args)))))
+         (format *error-output* "bin/test: ~:[expected --fitness DIR~;~:*~{~a~^ ~}: expected --fitness and an existing directory~]~%~%"
+                 args)
+         (usage *error-output*) (uiop:quit 2))))
+
+(let* ((repo (uiop:pathname-parent-directory-pathname (uiop:pathname-directory-pathname *load-truename*)))
+       (ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+  (unless (or (find-package "QL") (not (probe-file ql))) (load ql))
+  (asdf:initialize-source-registry
+   `(:source-registry (:tree ,(uiop:pathname-parent-directory-pathname repo))
+                      (:exclude "vendor" "deps" ".claude" ".git") :inherit-configuration)))
+
+(let ((args (uiop:command-line-arguments)))
+  (uiop:quit
+   (handler-case
+       (progn (handler-bind ((warning #'muffle-warning))
+                (if args
+                    (progn (let ((*standard-output* (make-broadcast-stream)))
+                             (asdf:load-system "operandi/test"))
+                           (unless (uiop:symbol-call '#:operandi.test-suites '#:fitness (second args))
+                             (error "the fitness suites failed")))
+                    (asdf:test-system "operandi")))
+              (format t "~&operandi: every test passed~%") 0)
+     (error (e) (format t "~&operandi: FAILED: ~a~%" e) 1))))

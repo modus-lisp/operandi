@@ -25,10 +25,10 @@ while [ -L "$SELF" ]; do
   esac
 done
 ROOT="$(cd "$(dirname "$SELF")/.." && pwd -P)"
-# OPERANDI_CORE moves it: t/launcher-tests.sh builds and runs one of its own, so a test never
+# OPERANDI_CORE moves it: bin/test builds and runs one of its own, so a test never
 # rebuilds the core a running session was started from.
 CORE="${OPERANDI_CORE:-$ROOT/operandi.core}"
-SBCL="${OPERANDI_SBCL:-sbcl}"
+SBCL="${OPERANDI_SBCL:-${LISP:-sbcl}}"
 
 needs_build() {
   [ ! -f "$CORE" ] && return 0

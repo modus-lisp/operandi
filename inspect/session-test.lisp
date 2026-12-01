@@ -11,7 +11,7 @@
 ;;; Exit 0 iff all checks pass; doubles as a fitness/swarm oracle.
 
 (require :asdf)
-(funcall (read-from-string "ql:quickload") :operandi :silent t)
+(require :operandi)
 
 (defpackage #:session-test
   (:use #:cl)

@@ -10,7 +10,7 @@
 ;;; and only warns on failure, since it depends on an external model).
 
 (require :asdf)
-(funcall (read-from-string "ql:quickload") :operandi :silent t)
+(require :operandi)
 (funcall (find-symbol "OPEN-STORE" "OPERANDI.STORE"))
 
 (defpackage #:tui-smoke (:use #:cl)

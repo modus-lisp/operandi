@@ -23,7 +23,7 @@
 ;;; This entry point loads ONLY operandi and its own store, so the Eval
 ;;; tool reaches operandi.store plus the CL standard library. A host
 ;;; application that wants Eval to reach richer domain packages writes
-;;; its own loader: quickload :operandi, load the domain systems, then
+;;; its own loader: (require :operandi), load the domain systems, then
 ;;; call (operandi.engine:run ...).
 
 (require :asdf)
@@ -32,15 +32,11 @@
     (when (probe-file init) (load init))))
 
 ;; Load the library — UNLESS it's already present, e.g. we were launched from a
-;; dumped core (bin/operandi) that baked it in. Skipping the quickload there is
-;; what turns a ~16s cold start into ~20ms. Prefer Quicklisp (resolves deps);
-;; fall back to a bare ASDF load-system if the project is registered but ql is
-;; absent.
+;; dumped core (bin/operandi) that baked it in. Skipping the load there is
+;; what turns a ~16s cold start into ~20ms.  REQUIRE loads it through ASDF, which
+;; finds the third-party dependencies once Quicklisp's setup (above) has run.
 (unless (find-package :operandi.engine)
-  (handler-case
-      (funcall (read-from-string "ql:quickload") :operandi :silent t)
-    (error ()
-      (asdf:load-system :operandi))))
+  (require :operandi))
 
 ;; Open operandi's own store so the tool-call log + Eval have *db* live
 ;; without manual setup. FIND-SYMBOL so the reader needn't intern the

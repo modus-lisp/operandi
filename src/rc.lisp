@@ -13,7 +13,7 @@
 ;;;; member, which is what CREATE-CHAT-WITH makes), where every message from the
 ;;;; other member is a request and no mention is needed.  See %INBOUND-TEXT.
 ;;;;
-;;;; cl-marmot is loaded at run time (ql:quickload), not at build time, so operandi keeps
+;;;; cl-marmot is loaded at run time (REQUIRE), not at build time, so operandi keeps
 ;;;; no dependency on it.  All marmot access goes through FIND-SYMBOL so this file
 ;;;; compiles whether or not cl-marmot is present.
 
@@ -37,10 +37,10 @@
   (apply (%marmot name) args))
 
 (defun %ensure-loaded ()
-  "Make the MARMOT package available. cl-marmot and its deps are quickloaded from
-~/quicklisp/local-projects (each is a symlink to its checkout), so no path search here."
+  "Make the MARMOT package available. cl-marmot and its deps are found by ASDF
+(~/quicklisp/local-projects holds a symlink to each checkout), so no path search here."
   (unless (find-package "MARMOT")
-    (funcall (read-from-string "ql:quickload") :cl-marmot :silent t))
+    (require :cl-marmot))
   (unless (find-package "MARMOT") (error "cl-marmot did not load"))
   t)
 

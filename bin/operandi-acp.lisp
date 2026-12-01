@@ -21,8 +21,7 @@
 
 (let ((*standard-output* *error-output*))                ; keep stdout clean during setup
   (unless (find-package :operandi.acp)
-    (handler-case (funcall (read-from-string "ql:quickload") :operandi :silent t)
-      (error () (asdf:load-system :operandi))))
+    (require :operandi))
   (funcall (find-symbol "OPEN-STORE" "OPERANDI.STORE"))
   (let ((model (uiop:getenv "OPERANDI_ACP_MODEL"))
         (tok (merge-pathnames ".operandi/openrouter.token" (user-homedir-pathname))))

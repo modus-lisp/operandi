@@ -22,9 +22,8 @@
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (require :asdf)
   #+sbcl (require :sb-posix)   ; modus provides SB-POSIX as a boot-time surface
-  ;; #+QUICKLISP: the .asd already loads these; this is for loading the file by hand.  Guarded
-  ;; because READING `ql:' is an error in an image without Quicklisp, before anything runs.
-  #+quicklisp (ql:quickload '(:json-simple :uiop :comb :bordeaux-threads) :silent t))
+  ;; The .asd already loads these; this is for loading the file by hand.
+  (mapc #'require '(:json-simple :uiop :comb :bordeaux-threads)))
 
 (defpackage #:operandi.tools
   (:use #:cl)

@@ -15,7 +15,7 @@
 
 (require :asdf)
 (unless (find-package :ql) (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
-(funcall (read-from-string "ql:quickload") "operandi/nostr" :silent t)
+(require "operandi/nostr")
 
 (defpackage #:operandi.nostr-test
   (:use #:cl)

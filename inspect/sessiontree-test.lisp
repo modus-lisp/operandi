@@ -10,7 +10,7 @@
 ;;; Exit 0 iff all checks pass; joins fitness as a swarm/fitness oracle.
 
 (require :asdf)
-(funcall (read-from-string "ql:quickload") :operandi :silent t)
+(require :operandi)
 
 (defpackage #:sessiontree-test
   (:use #:cl) (:local-nicknames (#:st #:operandi.sessiontree)))

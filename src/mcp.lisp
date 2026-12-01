@@ -41,7 +41,7 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (require :asdf)
-  #+quicklisp (ql:quickload :bordeaux-threads :silent t))
+  (require :bordeaux-threads))
 
 (defpackage #:operandi.mcp
   (:use #:cl)

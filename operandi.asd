@@ -9,7 +9,7 @@
 ;;;; running SBCL image, so the agent can call straight into whatever
 ;;;; domain packages the host application has loaded.
 ;;;;
-;;;; Load with:  (asdf:load-system :operandi)   ; or (ql:quickload :operandi)
+;;;; Load with:  (asdf:load-system :operandi)   ; or (require :operandi)
 ;;;; then run:   (operandi.engine:run "your task here")
 
 (asdf:defsystem "operandi"

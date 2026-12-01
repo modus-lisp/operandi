@@ -9,7 +9,7 @@
 ;;; Exit 0 iff all checks pass; doubles as a swarm/fitness oracle.
 
 (require :asdf)
-(funcall (read-from-string "ql:quickload") :operandi :silent t)
+(require :operandi)
 (funcall (find-symbol "OPEN-STORE" "OPERANDI.STORE"))
 
 (defpackage #:tool-context-test

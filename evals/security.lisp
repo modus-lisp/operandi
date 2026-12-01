@@ -14,7 +14,7 @@
 (unless (find-package :ql)
   (let ((q (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
     (when (probe-file q) (load q))))
-(funcall (read-from-string "ql:quickload") :operandi :silent t)
+(require :operandi)
 
 (defpackage #:operandi.security-eval
   (:use #:cl)

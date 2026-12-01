@@ -104,7 +104,7 @@ answer" :direct nil)))
 ;;; the wiring (not just the predicate) is covered.  *CLIENT* is NIL: the reaction
 ;;; and the npub lookup are best-effort and must not break delivery.
 
-(funcall (read-from-string "ql:quickload") :cl-marmot :silent t)
+(require :cl-marmot)
 
 (defun event (type &key message)
   (funcall (find-symbol "%MAKE-EVENT" "MARMOT") :type type :chat nil :message message))

@@ -20,9 +20,8 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (require :asdf)
-  ;; #+QUICKLISP: the .asd already loads these; this is for loading the file by hand.  Guarded
-  ;; because READING `ql:' is an error in an image without Quicklisp, before anything runs.
-  #+quicklisp (ql:quickload '(:json-simple) :silent t))
+  ;; The .asd already loads these; this is for loading the file by hand.
+  (require :json-simple))
 
 (defpackage #:operandi.engine
   (:use #:cl)

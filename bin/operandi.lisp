@@ -694,6 +694,34 @@
 ;; mean what they say and a flag still overrides them.  See src/env.lisp.
 (funcall (find-symbol "RESTORE-ENVIRONMENT" "OPERANDI.ENV"))
 
+;; SBCL's own SIGTERM handler unwinds and exits 0, silently -- so a run killed
+;; mid-turn looked exactly like one that finished, with no answer printed.
+;; Say what happened, who sent it, and exit as a shell reports a signal
+;; (128 + N).  display-run checkpoints its session after every step, so
+;; `--resume` continues from the last completed one (none, if killed in the first).
+#+sbcl
+(flet ((sender (info)
+         ;; siginfo_t's si_pid: byte 16 on 64-bit Linux, 12 on 32-bit
+         (ignore-errors
+          (let* ((pid (sb-sys:sap-ref-32 info #+64-bit 16 #-64-bit 12))
+                 (cmd (ignore-errors
+                       (with-open-file (s (format nil "/proc/~D/cmdline" pid)
+                                          :element-type '(unsigned-byte 8))
+                         (let* ((b (make-array 300 :element-type '(unsigned-byte 8)))
+                                (n (read-sequence b s)))
+                           (substitute #\Space (code-char 0)
+                                       (map 'string #'code-char (subseq b 0 n))))))))
+            (if (plusp pid) (format nil "pid ~D~@[ (~A)~]" pid (and cmd (string-trim " " cmd))) nil)))))
+  (dolist (s (list (list sb-unix:sigterm "SIGTERM" 143) (list sb-unix:sighup "SIGHUP" 129)))
+    (destructuring-bind (sig name code) s
+      (sb-sys:enable-interrupt
+       sig (lambda (signal info context)
+             (declare (ignore signal context))
+             (format *error-output* "~&operandi: terminated by ~A~@[ from ~A~]; its completed steps are saved -- operandi --resume continues from the last~%"
+                     name #+linux (sender info) #-linux nil)
+             (force-output *error-output*)
+             (sb-ext:exit :code code))))))
+
 (let* ((raw (remove "--" (uiop:command-line-arguments) :test #'string=))
        (resume nil)
        ;; --tui / --repl: force the interactive TUI.  It is also what you get
